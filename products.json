@@ -1,0 +1,377 @@
+[
+  {
+    "id": "p01",
+    "category": "kitchen",
+    "icon": "espresso",
+    "accent": "#c27849",
+    "marketValue": 74,
+    "de": {
+      "title": "Manuelle Hand-Kaffeemühle aus Aluminium",
+      "specs": [
+        "Kegelmahlwerk aus gehärtetem Edelstahl (38 mm)",
+        "24 präzise Mahlgrad-Stufen per Klick-Raster",
+        "Gehäuse aus CNC-gefrästem Aluminium, 430 g",
+        "Bohnenbehälter für 25 g, abnehmbare Kurbel"
+      ]
+    },
+    "en": {
+      "title": "Manual CNC Aluminum Coffee Grinder",
+      "specs": [
+        "38 mm hardened stainless steel conical burrs",
+        "24 click-stop grind adjustment settings",
+        "CNC-machined aluminum body, 430 g",
+        "25 g bean hopper with detachable crank"
+      ]
+    }
+  },
+  {
+    "id": "p02",
+    "category": "tech",
+    "icon": "projector",
+    "accent": "#3b82f6",
+    "marketValue": 219,
+    "de": {
+      "title": "Kompakter LED-Mini-Beamer mit Autofokus",
+      "specs": [
+        "Native Auflösung 1920 × 1080 Full HD",
+        "Automatische Trapezkorrektur & Autofokus",
+        "Integrierter 5-W-Lautsprecher, HDMI & USB-C",
+        "Projektionsgröße 40 bis 120 Zoll, 680 g"
+      ]
+    },
+    "en": {
+      "title": "Compact Full-HD LED Mini Projector",
+      "specs": [
+        "Native 1920 × 1080 Full HD resolution",
+        "Automatic keystone correction & autofocus",
+        "Built-in 5 W speaker, HDMI & USB-C ports",
+        "40 to 120 inch projection size, 680 g"
+      ]
+    }
+  },
+  {
+    "id": "p03",
+    "category": "home",
+    "icon": "lamp",
+    "accent": "#eab308",
+    "marketValue": 145,
+    "de": {
+      "title": "Kabellose Akkuleuchte aus gebürstetem Metall",
+      "specs": [
+        "Touch-Dimmer mit 3 Farbtemperaturen (2200–3000 K)",
+        "Bis zu 24 Stunden Laufzeit, USB-C Ladestation",
+        "Spritzwassergeschützt nach IP54 für Innen & Außen",
+        "Höhe 28 cm, Gewicht 920 g, eloxiertes Finish"
+      ]
+    },
+    "en": {
+      "title": "Cordless Brushed-Metal Table Lamp",
+      "specs": [
+        "Touch dimmer with 3 color temps (2200–3000 K)",
+        "Up to 24-hour battery life, USB-C dock",
+        "IP54 splash-resistant for indoor & patio use",
+        "28 cm tall, 920 g, anodized metal finish"
+      ]
+    }
+  },
+  {
+    "id": "p04",
+    "category": "audio",
+    "icon": "turntable",
+    "accent": "#ef4444",
+    "marketValue": 189,
+    "de": {
+      "title": "Riemengetriebener Plattenspieler mit Bluetooth",
+      "specs": [
+        "Zwei Geschwindigkeiten: 33 1/3 und 45 U/min",
+        "Plattenteller aus Aluminium-Druckguss",
+        "Integrierter Phono-Vorverstärker & Cinch-Ausgang",
+        "Staubschutzhaube und austauschbarer Tonabnehmer"
+      ]
+    },
+    "en": {
+      "title": "Belt-Drive Turntable with Bluetooth",
+      "specs": [
+        "Dual-speed operation: 33 1/3 and 45 RPM",
+        "Die-cast aluminum platter for low resonance",
+        "Built-in phono preamp & RCA line output",
+        "Dust cover and replaceable magnetic cartridge"
+      ]
+    }
+  },
+  {
+    "id": "p05",
+    "category": "outdoor",
+    "icon": "cooler",
+    "accent": "#10b981",
+    "marketValue": 295,
+    "de": {
+      "title": "Rotationsgeformte Isolier-Kühlbox (26 Liter)",
+      "specs": [
+        "5 cm dicke Polyurethan-Schaumisolierung",
+        "Hält Eis bis zu 5 Tage ohne Stromversorgung",
+        "Gummierte Spannverschlüsse & Ablassventil",
+        "Traglast bis 120 kg (auch als Sitz nutzbar)"
+      ]
+    },
+    "en": {
+      "title": "Rotomolded Insulated Cooler Box (26 L)",
+      "specs": [
+        "5 cm thick polyurethane foam wall insulation",
+        "Retains ice for up to 5 days without power",
+        "Heavy-duty rubber latches & quick drain plug",
+        "120 kg load rating (doubles as camp seat)"
+      ]
+    }
+  },
+  {
+    "id": "p06",
+    "category": "kitchen",
+    "icon": "knife",
+    "accent": "#64748b",
+    "marketValue": 118,
+    "de": {
+      "title": "Japanisches Santoku-Kochmesser (67 Lagen)",
+      "specs": [
+        "Klingenlänge 18 cm mit VG-10 Stahlkern (60 HRC)",
+        "67 Lagen Damast-Optik, beidseitiger 15°-Schliff",
+        "Achteckiger Griff aus dunklem Pakkaholz",
+        "Ausbalanciertes Gewicht: 205 g, inkl. Holzscheide"
+      ]
+    },
+    "en": {
+      "title": "Japanese 67-Layer Santoku Chef Knife",
+      "specs": [
+        "18 cm blade with VG-10 steel core (60 HRC)",
+        "67-layer folded steel, 15° double-bevel edge",
+        "Octagonal dark Pakkawood handle",
+        "Balanced 205 g weight with wooden sheath"
+      ]
+    }
+  },
+  {
+    "id": "p07",
+    "category": "tech",
+    "icon": "keyboard",
+    "accent": "#f97316",
+    "marketValue": 129,
+    "de": {
+      "title": "Mechanische 75%-Tastatur (Hot-Swap & Funk)",
+      "specs": [
+        "Gasket-Mount-Bauweise mit leisen linearen Switches",
+        "Tri-Mode: 2,4 GHz Funk, Bluetooth 5.1 & USB-C",
+        "Drehregler aus Aluminium & Double-Shot PBT-Kappen",
+        "4000-mAh-Akku, kompatibel mit macOS & Windows"
+      ]
+    },
+    "en": {
+      "title": "75% Mechanical Wireless Keyboard (Hot-Swap)",
+      "specs": [
+        "Gasket-mount chassis with pre-lubed linear switches",
+        "Tri-mode: 2.4 GHz dongle, Bluetooth 5.1 & USB-C",
+        "Aluminum volume knob & double-shot PBT keycaps",
+        "4000 mAh battery, macOS & Windows layout switch"
+      ]
+    }
+  },
+  {
+    "id": "p08",
+    "category": "gadget",
+    "icon": "camera",
+    "accent": "#14b8a6",
+    "marketValue": 89,
+    "de": {
+      "title": "Analoge Sofortbildkamera mit Doppelbelichtung",
+      "specs": [
+        "Autofokus-Objektiv mit zwei Fokuszonen (0,55 m – ∞)",
+        "Eingebauter Blitz, Selbstauslöser & Farbfilter-Set",
+        "Wiederaufladbarer Akku per USB-C (ca. 15 Filmpacks)",
+        "Verwendet klassisches Sofortbild-Format (88 × 107 mm)"
+      ]
+    },
+    "en": {
+      "title": "Analog Instant Camera with Double Exposure",
+      "specs": [
+        "Dual-zone autofocus lens (0.55 m to infinity)",
+        "Built-in flash, self-timer & clip-on color filters",
+        "USB-C rechargeable battery (~15 film packs)",
+        "Uses classic instant film format (88 × 107 mm)"
+      ]
+    }
+  },
+  {
+    "id": "p09",
+    "category": "kitchen",
+    "icon": "pizza",
+    "accent": "#dc2626",
+    "marketValue": 349,
+    "de": {
+      "title": "Mobiler Gas-Pizzaofen für den Garten",
+      "specs": [
+        "Erreicht bis zu 500 °C in ca. 15 Minuten",
+        "12 mm starker Cordierit-Pizzastein (33 × 33 cm)",
+        "Klappbare Edelstahlbeine, Gewicht 9,8 kg",
+        "Inkl. Gasdruckminderer (50 mbar) und Piezozündung"
+      ]
+    },
+    "en": {
+      "title": "Portable Outdoor Gas Pizza Oven",
+      "specs": [
+        "Reaches up to 500 °C in roughly 15 minutes",
+        "12 mm cordierite baking stone (33 × 33 cm)",
+        "Foldable stainless steel legs, 9.8 kg weight",
+        "Includes gas regulator and instant piezo ignition"
+      ]
+    }
+  },
+  {
+    "id": "p10",
+    "category": "home",
+    "icon": "weather",
+    "accent": "#0ea5e9",
+    "marketValue": 42,
+    "de": {
+      "title": "Sturmglas-Barometer auf massivem Eichenholz",
+      "specs": [
+        "Handgeblasenes Borosilikatglas in Tropfenform",
+        "Kristallbildung reagiert auf Luftdruck & Temperatur",
+        "Sockel aus geölter europäischer Eiche",
+        "Höhe 18 cm, komplett stromloses Standobjekt"
+      ]
+    },
+    "en": {
+      "title": "Storm Glass Barometer on Solid Oak Base",
+      "specs": [
+        "Hand-blown teardrop borosilicate glass vessel",
+        "Internal crystals shift with pressure & temperature",
+        "Oiled European solid oak display base",
+        "18 cm height, zero electricity required"
+      ]
+    }
+  },
+  {
+    "id": "p11",
+    "category": "tech",
+    "icon": "powerbank",
+    "accent": "#22c55e",
+    "marketValue": 109,
+    "de": {
+      "title": "Laptop-Powerbank 25.000 mAh (140 W PD)",
+      "specs": [
+        "2 × USB-C (bis 140 W Ausgang) + 1 × USB-A",
+        "Farbdisplay zeigt Watt-Leistung & Restladezeit",
+        "Flugzeugtauglich (90 Wh Kapazität), 590 g",
+        "Lädt sich selbst in 45 Minuten wieder voll auf"
+      ]
+    },
+    "en": {
+      "title": "25,000 mAh Laptop Power Bank (140 W PD)",
+      "specs": [
+        "Dual USB-C (up to 140 W output) + single USB-A",
+        "Live display for wattage & remaining charge time",
+        "Airline-safe 90 Wh capacity, 590 g weight",
+        "Recharges itself fully in 45 minutes"
+      ]
+    }
+  },
+  {
+    "id": "p12",
+    "category": "home",
+    "icon": "clock",
+    "accent": "#f59e0b",
+    "marketValue": 165,
+    "de": {
+      "title": "Retro-Klappzahlenuhr (Flip-Clock) aus Metall",
+      "specs": [
+        "Mechanische PVC-Blätter mit leisem Quarzwerk",
+        "Rahmen aus gebürstetem Edelstahl, 36 cm breit",
+        "Als Tisch- oder Wanduhr montierbar",
+        "Betrieb mit 2 × D-Batterien (Laufzeit ca. 18 Monate)"
+      ]
+    },
+    "en": {
+      "title": "Brushed-Steel Mechanical Flip Clock",
+      "specs": [
+        "Mechanical flipping PVC cards with silent quartz",
+        "Brushed stainless steel frame, 36 cm wide",
+        "Desk-standing or wall-mountable design",
+        "Runs ~18 months on 2 × D batteries"
+      ]
+    }
+  },
+  {
+    "id": "p13",
+    "category": "kitchen",
+    "icon": "kettle",
+    "accent": "#84cc16",
+    "marketValue": 85,
+    "de": {
+      "title": "Schwanenhals-Wasserkocher mit Grad-Steuerung",
+      "specs": [
+        "Temperaturwahl in 1-°C-Schritten (40–100 °C)",
+        "0,9 Liter Fassungsvermögen, 1.200 W Heizleistung",
+        "Integrierte Stoppuhr & 60-Minuten-Warmhaltefunktion",
+        "Präziser Ausgießer für Pour-Over-Kaffee & Tee"
+      ]
+    },
+    "en": {
+      "title": "Gooseneck Pour-Over Kettle with PID Control",
+      "specs": [
+        "1 °C step temperature control (40–100 °C)",
+        "0.9 liter capacity, 1,200 W rapid heating",
+        "Built-in brew stopwatch & 60-min hold mode",
+        "Precision spout for pour-over coffee & tea"
+      ]
+    }
+  },
+  {
+    "id": "p14",
+    "category": "outdoor",
+    "icon": "tent",
+    "accent": "#06b6d4",
+    "marketValue": 54,
+    "de": {
+      "title": "Ultraleichte Fallschirmseide-Hängematte (2 Personen)",
+      "specs": [
+        "Atmungsaktives Ripstop-Nylon, nur 520 g Packgewicht",
+        "Liegefläche 300 × 200 cm, belastbar bis 200 kg",
+        "Inkl. zwei Alu-Karabiner & baumschonender Gurte",
+        "Packmaß im integrierten Beutel: 18 × 11 cm"
+      ]
+    },
+    "en": {
+      "title": "Ultralight 2-Person Parachute Hammock",
+      "specs": [
+        "Breathable ripstop nylon, 520 g packed weight",
+        "300 × 200 cm bed size, 200 kg load capacity",
+        "Includes 2 aluminum carabiners & tree-safe straps",
+        "Packs into attached pouch: 18 × 11 cm"
+      ]
+    }
+  },
+  {
+    "id": "p15",
+    "category": "audio",
+    "icon": "speaker",
+    "accent": "#f43f5e",
+    "marketValue": 249,
+    "de": {
+      "title": "Tragbarer 360°-Bluetooth-Lautsprecher (IP67)",
+      "specs": [
+        "Zwei Hochtöner + Passiv-Bassradiator, 40 W RMS",
+        "Staub- und wasserdicht (IP67), schwimmfähig",
+        "Bis zu 20 Stunden Akku, Stereo-Kopplung möglich",
+        "Aluminium-Tragegriff, Gewicht 1,45 kg"
+      ]
+    },
+    "en": {
+      "title": "Portable 360° Bluetooth Speaker (IP67)",
+      "specs": [
+        "Dual tweeters + passive bass radiator, 40 W RMS",
+        "IP67 dustproof & waterproof, floats in water",
+        "Up to 20-hour battery, wireless stereo pairing",
+        "Aluminum carry handle, 1.45 kg weight"
+      ]
+    }
+  }
+]

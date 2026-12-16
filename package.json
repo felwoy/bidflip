@@ -1,0 +1,17 @@
+{
+  "name": "radarworks-bidflip",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "bidflip.radarworks.dev — Local multiplayer auction party game (TV host + smartphone QR controllers, DE/EN, SQLite backlog).",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "seed:quick": "node scripts/import-catalog.mjs && node scripts/enrich-specs.mjs",
+    "seed:3k": "node scripts/import-amazon-2023.mjs --target 3000",
+    "seed:40k": "node scripts/import-amazon-2023.mjs --target 40000",
+    "seed:pack": "node scripts/build-seed.mjs"
+  }
+}

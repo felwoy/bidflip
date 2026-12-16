@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.db
+*.db-wal
+*.db-shm
+products-export.json
+node_modules
+scripts
+README.md
+deploy-cloudrun.*

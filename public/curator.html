@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BidFlip — Product Backlog &amp; Curator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0a0c10; --card: #131720; --card-2: #191f2b;
+    --line: rgba(255,255,255,0.09); --ink: #f4f6f8; --muted: #8b95a5;
+    --gold: #f59e0b; --emerald: #10b981; --crimson: #f43f5e;
+  }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Outfit", system-ui, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; display: grid; gap: 28px; }
+  .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .top h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
+  .btn {
+    height: 42px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px;
+  }
+  .btn--gold { background: var(--gold); color: #0a0c10; border-color: var(--gold); }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
+    display: grid; gap: 14px;
+  }
+  .bm-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    background: rgba(245,158,11,0.08); border: 1px dashed rgba(245,158,11,0.45); border-radius: 14px; padding: 18px 20px;
+  }
+  .bm-pill {
+    padding: 10px 18px; border-radius: 999px; background: var(--gold); color: #0a0c10;
+    font-weight: 700; font-size: 14px; cursor: grab;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .input {
+    height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card-2); color: #fff; font: 400 14px "Outfit", sans-serif; width: 100%;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+  .item {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; transition: opacity 160ms ease;
+  }
+  .item.is-off { opacity: 0.45; }
+  .item__img {
+    height: 170px; background: #fff; display: grid; place-items: center; padding: 14px;
+  }
+  .item__img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .item__body { padding: 16px; display: grid; gap: 8px; flex: 1; }
+  .item__brand { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: #fcd34d; text-transform: uppercase; }
+  .item__title { font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .item__price { font-family: "IBM Plex Mono", monospace; font-size: 18px; font-weight: 700; color: var(--emerald); }
+  .item__foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); margin-top: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>BidFlip — Product Backlog (SQLite)</h1>
+      <p style="margin:4px 0 0;color:var(--muted)" id="sub-count">Loading…</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a class="btn" href="/api/curator/export" download="bidflip-products.json">&#8681; Export JSON</a>
+      <a class="btn btn--gold" href="/tv">&larr; Back to TV Host</a>
+    </div>
+  </div>
+
+  <div class="bm-box">
+    <div>
+      <strong style="font-size:16px">1-Click Amazon / Shop Bookmarklet</strong>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:14px">Drag this button to your browser bookmarks bar. Click it on any Amazon product page to save its Brand, Photo, Specs &amp; Price straight into <code>bidflip.db</code>.</p>
+    </div>
+    <a class="bm-pill" id="bookmarklet" href="#">+ Send to BidFlip</a>
+  </div>
+
+  <form class="panel" id="add-form">
+    <strong>Add custom product to backlog</strong>
+    <div class="form-grid">
+      <input class="input" name="brand" placeholder="Brand (e.g. Apple, Ooni, YETI)" required>
+      <input class="input" name="title" placeholder="Product title" required>
+      <input class="input" name="marketValue" type="number" min="1" placeholder="Market value (€)" required>
+      <input class="input" name="image" placeholder="Image URL (https://...)" required>
+      <input class="input" name="spec1" placeholder="Spec 1 (neutral, no price hint)">
+      <input class="input" name="spec2" placeholder="Spec 2">
+      <input class="input" name="spec3" placeholder="Spec 3">
+    </div>
+    <div><button class="btn btn--gold" type="submit">+ Add to SQLite Backlog</button></div>
+  </form>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <input class="input" id="search-input" placeholder="Search backlog by brand, title, or category (e.g. Apple, weird-tech, music)..." style="max-width:520px">
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+function esc(v) {
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeImg(u) {
+  const s = String(u || '').trim();
+  return /^https?:\/\/[^\s"'<>]+$/i.test(s) ? s : '';
+}
+
+function setBookmarklet(key) {
+  const bmCode = `javascript:(()=>{const t=(document.querySelector('#productTitle')?.textContent||document.title).trim().slice(0,90);const b=(document.querySelector('#bylineInfo')?.textContent||'').replace(/Besuche den|Visit the|Store|Marke:|Brand:/gi,'').trim().slice(0,40);const img=document.querySelector('#landingImage')?.src||document.querySelector('meta[property="og:image"]')?.content||'';const pRaw=(document.querySelector('.a-price .a-offscreen')?.textContent||'').replace(/[^0-9.,]/g,'').replace(',','.');const mv=Math.round(parseFloat(pRaw)||Number(prompt('Market value in EUR?','99'))||99);const specs=[...document.querySelectorAll('#feature-bullets li span.a-list-item')].map(e=>e.textContent.trim()).filter(s=>s.length>10&&s.length<120).slice(0,4);fetch('http://localhost:4175/api/curator/products',{method:'POST',headers:{'Content-Type':'application/json','X-BidFlip-Key':'${key}'},body:JSON.stringify({brand:b,title:t,image:img,marketValue:mv,specs,source:'amazon-bookmarklet'})}).then(r=>r.json()).then(()=>alert('Saved to BidFlip: '+t+' (€'+mv+')')).catch(e=>alert('BidFlip server not reachable: '+e.message));})();`;
+  document.getElementById('bookmarklet').setAttribute('href', bmCode);
+}
+
+async function load(q = '') {
+  const res = await fetch(`/api/curator/products?limit=60&q=${encodeURIComponent(q)}`);
+  const data = await res.json();
+  if (data.bookmarkletKey) setBookmarklet(data.bookmarkletKey);
+  const prods = data.products || [];
+  const counts = data.counts || { total: prods.length, active: prods.filter(p => p.active).length, bySource: [] };
+  const srcText = (counts.bySource || []).map(s => `${esc(s.source)}: ${s.n.toLocaleString()}`).join(' · ');
+  document.getElementById('sub-count').textContent = `${counts.total.toLocaleString()} products in bidflip.db (${counts.active.toLocaleString()} active · ${srcText}) — showing ${prods.length}`;
+  document.getElementById('grid').innerHTML = prods.map(p => {
+    const img = safeImg(p.image);
+    return `
+    <article class="item ${p.active ? '' : 'is-off'}">
+      <div class="item__img">${img ? `<img src="${esc(img)}" alt="">` : '<span>No image</span>'}</div>
+      <div class="item__body">
+        <span class="item__brand">${esc(p.brand || p.category)}</span>
+        <span class="item__title">${esc(p.en?.title || p.de?.title)}</span>
+        <span class="item__price">€${Math.round(Number(p.marketValue) || 0)}</span>
+        <div class="item__foot">
+          <button class="btn" style="height:32px;padding:0 12px;font-size:12px" data-toggle="${esc(p.id)}" data-active="${p.active ? '0' : '1'}">${p.active ? '✓ Active' : 'Paused'}</button>
+          <button class="btn" style="height:32px;padding:0 10px;font-size:12px;color:#fb7185" data-del="${esc(p.id)}">Delete</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  document.querySelectorAll('[data-toggle]').forEach(b => {
+    b.onclick = async () => {
+      await fetch('/api/curator/toggle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.toggle, active: b.dataset.active === '1' }) });
+      load(document.getElementById('search-input').value.trim());
+    };
+  });
+  document.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      await fetch('/api/curator/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.del }) });
+      load(document.getElementById('search-input').value.trim());
+    };
+  });
+}
+
+document.getElementById('add-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const specs = [fd.get('spec1'), fd.get('spec2'), fd.get('spec3')].map(s => String(s || '').trim()).filter(Boolean);
+  await fetch('/api/curator/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      brand: fd.get('brand'),
+      title: fd.get('title'),
+      marketValue: Number(fd.get('marketValue')),
+      image: fd.get('image'),
+      specs,
+    }),
+  });
+  e.target.reset();
+  load(document.getElementById('search-input').value.trim());
+};
+
+let searchT = 0;
+document.getElementById('search-input').addEventListener('input', e => {
+  clearTimeout(searchT);
+  searchT = setTimeout(() => load(e.target.value.trim()), 200);
+});
+
+load();
+</script>
+</body>
+</html>

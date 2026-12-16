@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BidFlip — TV Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :root {
+    --bg: #0a0c10;
+    --card: #131720;
+    --card-2: #191f2b;
+    --line: rgba(255,255,255,0.09);
+    --ink: #f4f6f8;
+    --muted: #8b95a5;
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --crimson: #f43f5e;
+    --font-ui: "Outfit", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 0%, #171d2a 0%, #0a0c10 62%);
+    color: var(--ink); font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  .app { display: grid; grid-template-rows: 72px 1fr 84px; height: 100vh; }
+
+  /* Header */
+  .topbar {
+    padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--line); background: rgba(10,12,16,0.75); backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+  .phase-pill {
+    font-family: var(--font-mono); font-size: 13px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.34); color: #fcd34d;
+  }
+  .topbar__right { display: flex; align-items: center; gap: 10px; }
+  .chip-btn {
+    height: 38px; padding: 0 14px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 13px; font-weight: 500; transition: all 140ms ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip-btn:hover { border-color: rgba(255,255,255,0.28); background: var(--card-2); }
+  .chip-btn.is-on { border-color: var(--gold); color: #fcd34d; }
+
+  /* Main Stage */
+  .stage {
+    position: relative; overflow: hidden;
+    display: grid; place-items: center; padding: 28px 44px;
+  }
+  .screen {
+    width: min(1320px, 100%); height: 100%;
+    display: grid; align-items: center;
+    animation: fadeSlide 380ms cubic-bezier(.16,1,.3,1);
+  }
+
+  /* Footer Host Control Bar */
+  .hostbar {
+    padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    border-top: 1px solid var(--line); background: rgba(10,12,16,0.88);
+  }
+  .hostbar__left { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
+  .hostbar__actions { display: flex; align-items: center; gap: 12px; }
+  .btn-primary {
+    height: 52px; padding: 0 28px; border-radius: 12px; border: 0;
+    background: var(--gold); color: #0a0c10; font-size: 16px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 30px -8px rgba(245,158,11,0.5);
+    transition: transform 140ms ease, filter 140ms ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-ghost {
+    height: 44px; padding: 0 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 14px; font-weight: 500;
+  }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.28); }
+
+  /* ========== LOBBY ========== */
+  .lobby-grid { display: grid; grid-template-columns: 420px 1fr; gap: 40px; align-items: center; }
+  .qr-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 28px; text-align: center; display: grid; gap: 16px; justify-items: center;
+  }
+  .qr-box {
+    width: 228px; height: 228px; padding: 14px; border-radius: 16px;
+    background: #ffffff; display: grid; place-items: center;
+  }
+  .qr-box img { width: 200px; height: 200px; display: block; }
+  .qr-url {
+    font-family: var(--font-mono); font-size: 14px; color: #fcd34d;
+    background: rgba(245,158,11,0.1); padding: 8px 14px; border-radius: 8px;
+    word-break: break-all;
+  }
+  .lobby-right { display: grid; gap: 22px; align-content: start; }
+  .lobby-title { font-size: 46px; line-height: 1.05; letter-spacing: -0.03em; margin: 0; }
+  .lobby-sub { font-size: 18px; color: var(--muted); margin: 0; }
+  .config-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .config-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .config-pill select {
+    background: var(--card-2); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 10px; font: 500 14px var(--font-mono);
+  }
+  .roster { display: flex; flex-wrap: wrap; gap: 12px; min-height: 76px; align-content: flex-start; }
+  .player-chip {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line);
+    font-size: 16px; font-weight: 600;
+    animation: popIn 340ms cubic-bezier(.16,1.4,.3,1);
+  }
+  .player-chip__dot { width: 12px; height: 12px; border-radius: 50%; }
+  .avatar-sym { font-size: 22px; line-height: 1; display: inline-grid; place-items: center; }
+  .player-chip.is-locked { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+
+  /* ========== PRODUCT STAGE (Present / Blind / Sold) ========== */
+  .prod-grid { display: grid; grid-template-columns: 440px 1fr; gap: 48px; align-items: center; }
+  .prod-visual {
+    aspect-ratio: 1; border-radius: 24px;
+    background: radial-gradient(circle at 50% 45%, #1e2636 0%, #11151e 75%);
+    border: 1px solid var(--line); display: grid; place-items: center;
+    position: relative; overflow: hidden;
+    animation: cardFlipIn 620ms cubic-bezier(.16,1,.3,1);
+  }
+  .prod-photo-stage {
+    width: 100%; height: 100%; padding: 26px;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2f6 100%);
+    display: grid; place-items: center;
+  }
+  .prod-svg { width: 82%; height: 82%; }
+  .prod-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 14px 24px rgba(15,23,42,0.16)); }
+  .brand-badge {
+    display: inline-flex; align-items: center; width: fit-content;
+    padding: 5px 12px; border-radius: 6px;
+    background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.38);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: #fcd34d;
+  }
+  /* 3D Price Flip Card (BidFlip signature animation) */
+  .flip-scene { perspective: 1000px; height: 100%; min-height: 112px; }
+  .flip-card {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 760ms cubic-bezier(.2,.85,.25,1.08);
+  }
+  .flip-card.is-flipped { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    padding: 22px; border-radius: 16px; display: grid; gap: 8px; align-content: center;
+  }
+  .flip-face--front { background: var(--card); border: 1px solid var(--line); }
+  .flip-face--back {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(245,158,11,0.06));
+    border: 1.5px solid var(--gold);
+    transform: rotateY(180deg);
+  }
+  .prod-info { display: grid; gap: 20px; }
+  .prod-title { font-size: clamp(32px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -0.03em; margin: 0; }
+  .spec-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .spec-list li {
+    padding: 14px 18px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+    font-size: 18px; color: #dbe2ec; display: flex; align-items: center; gap: 12px;
+    animation: fadeSlide 420ms cubic-bezier(.16,1,.3,1) backwards;
+  }
+  .spec-list li:nth-child(2) { animation-delay: 70ms; }
+  .spec-list li:nth-child(3) { animation-delay: 140ms; }
+  .spec-list li:nth-child(4) { animation-delay: 210ms; }
+  .spec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+
+  /* Blind Progress Bar */
+  .blind-box {
+    margin-top: 8px; padding: 20px 24px; border-radius: 16px;
+    background: var(--card); border: 1px solid rgba(245,158,11,0.3); display: grid; gap: 14px;
+  }
+  .blind-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 18px; font-weight: 600; }
+  .bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--emerald); transition: width 320ms cubic-bezier(.16,1,.3,1); }
+
+  /* ========== LIVE TOP-3 BATTLE ========== */
+  .live-grid { display: grid; grid-template-columns: 340px 1fr 320px; gap: 28px; align-items: stretch; }
+  .live-center {
+    background: var(--card); border: 1px solid var(--line); border-radius: 24px;
+    padding: 32px; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .live-price {
+    font-family: var(--font-mono); font-size: clamp(64px, 7.5vw, 112px); font-weight: 600;
+    line-height: 1; letter-spacing: -0.04em; color: #ffffff;
+    animation: pricePop 320ms cubic-bezier(.16,1.5,.3,1);
+  }
+  .live-leader {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 22px; border-radius: 999px; background: var(--card-2);
+    border: 1px solid rgba(255,255,255,0.14); font-size: 22px; font-weight: 600;
+  }
+  .countdown-wrap { width: 100%; display: grid; gap: 10px; }
+  .countdown-num {
+    font-family: var(--font-mono); font-size: 42px; font-weight: 600;
+    transition: color 180ms ease;
+  }
+  .countdown-num.is-urgent { color: var(--crimson); animation: pulseUrgent 480ms ease infinite; }
+  .countdown-bar { height: 14px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .countdown-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #fde047); transition: width 120ms linear; }
+  .countdown-fill.is-urgent { background: var(--crimson); }
+
+  .top3-col, .feed-col {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .col-label { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .q-card {
+    padding: 16px; border-radius: 14px; background: var(--card-2); border: 2px solid transparent;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    transition: all 220ms ease;
+  }
+  .q-card.is-leader { border-color: var(--gold); background: rgba(245,158,11,0.12); transform: scale(1.03); }
+  .feed-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.03);
+    font-size: 14px; animation: fadeSlide 260ms ease;
+  }
+  .feed-delta { font-family: var(--font-mono); color: var(--emerald); font-weight: 600; }
+
+  /* ========== SOLD / ZUSCHLAG ========== */
+  .sold-stamp {
+    position: absolute; top: 24px; right: -12px;
+    padding: 10px 26px; border-radius: 8px;
+    background: var(--emerald); color: #05130e; font-size: 24px; font-weight: 700; letter-spacing: 0.06em;
+    transform: rotate(8deg); box-shadow: 0 12px 30px rgba(16,185,129,0.45);
+    animation: stampDrop 420ms cubic-bezier(.16,1.4,.3,1);
+  }
+  .sold-stamp--unsold { background: #64748b; color: #fff; box-shadow: none; }
+  .sold-card {
+    padding: 28px; border-radius: 20px; background: var(--card); border: 1px solid var(--line);
+    display: grid; gap: 14px;
+  }
+  .sold-price { font-family: var(--font-mono); font-size: 56px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .secret-tag {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.06);
+    font-family: var(--font-mono); font-size: 13px; color: var(--muted);
+  }
+
+  /* ========== FINALE REVEAL ========== */
+  .finale-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .f-box {
+    padding: 22px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+    display: grid; gap: 8px;
+  }
+  .f-box__lbl { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+  .f-box__val { font-family: var(--font-mono); font-size: 46px; font-weight: 700; line-height: 1; }
+  .f-delta {
+    padding: 20px 24px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 24px; font-weight: 700;
+  }
+  .f-delta--profit { background: rgba(16,185,129,0.16); border: 1px solid var(--emerald); color: #34d399; animation: popIn 420ms cubic-bezier(.16,1.4,.3,1); }
+  .f-delta--loss { background: rgba(244,63,94,0.15); border: 1px solid var(--crimson); color: #fb7185; animation: shakeLoss 460ms ease; }
+  .f-delta--even { background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: var(--ink); }
+
+  /* ========== LEADERBOARD ========== */
+  .lb-grid { display: grid; grid-template-columns: 1fr 360px; gap: 36px; align-items: start; }
+  .lb-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 18px; overflow: hidden; }
+  .lb-table th, .lb-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+  .lb-table th { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; color: var(--muted); }
+  .lb-table td.num, .lb-table th.num { text-align: right; font-family: var(--font-mono); }
+  .lb-rank { font-family: var(--font-mono); font-weight: 700; color: var(--gold); }
+  .award-card {
+    padding: 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line);
+    display: grid; gap: 8px;
+  }
+
+  /* Animations */
+  @keyframes fadeSlide { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes cardFlipIn { from { opacity: 0; transform: perspective(1000px) rotateY(-72deg) scale(0.92); } to { opacity: 1; transform: perspective(1000px) rotateY(0deg) scale(1); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
+  @keyframes floatIn { from { opacity: 0; transform: scale(0.92) translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes pricePop { 0% { transform: scale(1.22); color: #fde047; } 100% { transform: scale(1); color: #fff; } }
+  @keyframes stampDrop { 0% { opacity: 0; transform: scale(2.1) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(8deg); } }
+  @keyframes pulseUrgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  @keyframes shakeLoss { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 45% { transform: translateX(10px); } 70% { transform: translateX(-6px); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand__dot"></span><span id="ui-brand">BidFlip</span></div>
+    <div class="phase-pill" id="ui-phase-pill">Lobby</div>
+    <div class="topbar__right">
+      <a class="chip-btn" href="/curator" target="_blank" rel="noopener" id="ui-open-curator">📦 Backlog</a>
+      <a class="chip-btn" href="/play" target="_blank" rel="noopener" id="ui-open-phone">📱 Handy-Testfenster</a>
+      <button class="chip-btn" id="btn-mute" type="button">🔊</button>
+      <button class="chip-btn is-on" id="btn-lang-de" type="button">DE</button>
+      <button class="chip-btn" id="btn-lang-en" type="button">EN</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage"></main>
+
+  <footer class="hostbar">
+    <div class="hostbar__left" id="host-info"></div>
+    <div class="hostbar__actions">
+      <button class="btn-ghost" id="btn-bots" type="button" hidden>+ 5 Demo-Bots</button>
+      <button class="btn-ghost" id="btn-reset" type="button">Neu starten</button>
+      <button class="btn-primary" id="btn-next" type="button">Auktion starten &rarr;</button>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+import { I18N, esc, fmtEur, fmtDelta, SFX, burstConfetti, productArt } from './shared.js';
+
+let lang = localStorage.getItem('ap_lang') || 'de';
+let S = null;
+let prevKey = '';
+let prevBidCount = 0;
+let prevLeaderTs = 0;
+let prevRevealed = false;
+let lastTickSec = -1;
+
+const stage = document.getElementById('stage');
+const btnNext = document.getElementById('btn-next');
+const btnBots = document.getElementById('btn-bots');
+const btnReset = document.getElementById('btn-reset');
+const btnMute = document.getElementById('btn-mute');
+
+function t() { return I18N[lang]; }
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('ap_lang', l);
+  document.documentElement.lang = l;
+  document.getElementById('btn-lang-de').classList.toggle('is-on', l === 'de');
+  document.getElementById('btn-lang-en').classList.toggle('is-on', l === 'en');
+  if (S) render(true);
+}
+document.getElementById('btn-lang-de').onclick = () => setLang('de');
+document.getElementById('btn-lang-en').onclick = () => setLang('en');
+
+btnMute.onclick = () => {
+  SFX.muted = !SFX.muted;
+  btnMute.textContent = SFX.muted ? '🔇' : '🔊';
+};
+
+async function post(url, body = {}) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+btnNext.onclick = () => post('/api/host/next');
+btnBots.onclick = () => post('/api/host/add-bots');
+btnReset.onclick = () => post('/api/host/reset');
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.target.matches('input,select,button')) {
+    e.preventDefault();
+    if (!btnNext.disabled) btnNext.click();
+  }
+});
+
+/* Rolling number animation for Finale market value reveal */
+function animateCounter(el, target, duration = 1100) {
+  const start = performance.now();
+  function step(now) {
+    const k = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtEur(Math.round(target * eased), lang);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* Smooth live countdown updater */
+setInterval(() => {
+  if (!S || S.phase !== 'live' || !S.live) return;
+  const remMs = Math.max(0, S.live.endsAt - Date.now());
+  const sec = Math.ceil(remMs / 1000);
+  const numEl = document.getElementById('live-sec');
+  const fillEl = document.getElementById('live-fill');
+  if (numEl) {
+    numEl.textContent = `${(remMs / 1000).toFixed(1)}s`;
+    numEl.classList.toggle('is-urgent', remMs <= 3500);
+  }
+  if (fillEl) {
+    const pct = Math.min(100, (remMs / (S.config.liveResetSeconds * 1000)) * 100);
+    fillEl.style.width = `${pct}%`;
+    fillEl.classList.toggle('is-urgent', remMs <= 3500);
+  }
+  if (sec > 0 && sec <= 3 && sec !== lastTickSec) {
+    lastTickSec = sec;
+    SFX.tick();
+  }
+}, 80);
+
+function render(force = false) {
+  if (!S) return;
+  const L = t();
+  document.getElementById('ui-brand').textContent = L.brand;
+  document.getElementById('ui-open-phone').textContent = `📱 ${L.openPhoneDemo}`;
+  btnBots.textContent = L.addBots;
+  btnReset.textContent = L.resetGame;
+  btnBots.hidden = S.phase !== 'lobby';
+
+  /* Top phase pill */
+  const pillMap = {
+    lobby: 'Lobby',
+    present: `${L.roundOf(S.roundIndex + 1, S.totalRounds)} · ${L.phasePresent}`,
+    blind: `${L.roundOf(S.roundIndex + 1, S.totalRounds)} · ${L.phaseBlind}`,
+    live: `${L.roundOf(S.roundIndex + 1, S.totalRounds)} · ${L.phaseLive}`,
+    sold: `${L.roundOf(S.roundIndex + 1, S.totalRounds)} · ${L.phaseSold}`,
+    finale_item: `${L.finaleOf(S.finaleIndex + 1, S.finaleTotal)} · ${L.phaseFinale}`,
+    leaderboard: L.phaseLeaderboard,
+  };
+  document.getElementById('ui-phase-pill').textContent = pillMap[S.phase] || S.phase;
+
+  /* Host button label & state */
+  const nextLabels = {
+    lobby: L.startGame,
+    present: L.nextStartBlind,
+    blind: L.nextCloseBlind,
+    live: L.nextHammer,
+    sold: S.roundIndex + 1 < S.totalRounds ? L.nextProduct : L.nextStartFinale,
+    finale_item: S.finaleItem && !S.finaleItem.revealed
+      ? L.nextRevealPrice
+      : (S.finaleIndex + 1 < S.finaleTotal ? L.nextFinaleItem : L.nextLeaderboard),
+    leaderboard: L.resetGame,
+  };
+  btnNext.textContent = `${nextLabels[S.phase] || 'Next'} →`;
+  btnNext.disabled = S.phase === 'lobby' && S.players.length < 1;
+  if (S.phase === 'leaderboard') {
+    btnNext.onclick = () => post('/api/host/reset');
+  } else {
+    btnNext.onclick = () => post('/api/host/next');
+  }
+
+  document.getElementById('host-info').textContent =
+    `${S.players.length} ${L.playersJoined} · ${fmtEur(S.config.startingBudget, lang)}`;
+
+  /* Sound & confetti triggers on state changes */
+  const stateKey = `${S.phase}:${S.roundIndex}:${S.finaleIndex}:${S.finaleItem?.revealed ? 1 : 0}`;
+  const isNewScreen = stateKey !== prevKey;
+
+  if (S.phase === 'live' && S.live?.history?.[0]?.ts && S.live.history[0].ts !== prevLeaderTs) {
+    prevLeaderTs = S.live.history[0].ts;
+    lastTickSec = -1;
+    SFX.bid();
+  }
+  if (isNewScreen) {
+    if (S.phase === 'sold') {
+      SFX.gavel();
+      if (S.lastSold && !S.lastSold.unsold) burstConfetti();
+    }
+    if (S.phase === 'finale_item' && S.finaleItem?.revealed && !prevRevealed) {
+      if (S.finaleItem.profit > 0) { SFX.profit(); burstConfetti(['#10b981', '#34d399', '#fde047']); }
+      else if (S.finaleItem.profit < 0) SFX.loss();
+    }
+    if (S.phase === 'leaderboard') {
+      SFX.fanfare();
+      burstConfetti();
+    }
+  }
+  prevRevealed = Boolean(S.finaleItem?.revealed);
+
+  /* In-place patching for blind & live so the product photo NEVER reloads or flickers! */
+  const screenSig = S.phase === 'lobby'
+    ? `lobby:${S.players.length}:${S.config.startingBudget}:${S.config.roundCount}:${lang}`
+    : `${stateKey}:${lang}`;
+
+  if (!force && screenSig === stage.dataset.sig) {
+    if (S.phase === 'blind') {
+      const pct = S.players.length ? Math.round((S.blindCount / S.players.length) * 100) : 0;
+      const lbl = document.getElementById('blind-lbl');
+      const pctEl = document.getElementById('blind-pct');
+      const fill = document.getElementById('blind-fill');
+      const roster = document.getElementById('blind-roster');
+      if (lbl) lbl.textContent = L.bidsReceived(S.blindCount, S.players.length);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fill) fill.style.width = `${pct}%`;
+      if (roster) {
+        roster.innerHTML = S.players.map(pl => `<div class="player-chip ${pl.hasBidBlind ? 'is-locked' : ''}"><span class="avatar-sym">${esc(pl.avatar || '🎯')}</span>${esc(pl.name)} ${pl.hasBidBlind ? '✓' : ''}</div>`).join('');
+      }
+    }
+    if (S.phase === 'live' && S.live) {
+      const leader = S.live.qualifiers.find(q => q.id === S.live.leaderId) || S.live.qualifiers[0];
+      const priceEl = document.getElementById('live-price');
+      const leaderEl = document.getElementById('live-leader');
+      const top3El = document.getElementById('live-top3');
+      const feedEl = document.getElementById('live-feed');
+      const priceText = fmtEur(S.live.currentBid, lang);
+      if (priceEl && priceEl.textContent !== priceText) {
+        priceEl.textContent = priceText;
+        priceEl.style.animation = 'none';
+        void priceEl.offsetWidth;
+        priceEl.style.animation = '';
+      }
+      if (leaderEl) leaderEl.innerHTML = `<span class="avatar-sym" style="font-size:28px">${esc(leader.avatar || '🎯')}</span><span>${esc(leader.name)}</span>`;
+      if (top3El) {
+        top3El.innerHTML = S.live.qualifiers.map(q => `
+          <div class="q-card ${q.id === S.live.leaderId ? 'is-leader' : ''}">
+            <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px">
+              <span class="avatar-sym">${esc(q.avatar || '🎯')}</span>${esc(q.name)}
+            </div>
+            <span style="font-family:var(--font-mono);font-size:13px;color:${q.id === S.live.leaderId ? '#fcd34d' : 'var(--muted)'}">${q.id === S.live.leaderId ? L.leading : ''}</span>
+          </div>`).join('');
+      }
+      if (feedEl) {
+        feedEl.innerHTML = S.live.history.map(h => `
+          <div class="feed-item">
+            <span style="display:flex;align-items:center;gap:8px"><span class="avatar-sym" style="font-size:17px">${esc(h.avatar || '🎯')}</span>${esc(h.name)}</span>
+            <span>${h.delta ? `<span class="feed-delta">+${h.delta}</span> · ` : ''}<strong>${fmtEur(h.amount, lang)}</strong></span>
+          </div>`).join('');
+      }
+    }
+    return;
+  }
+  stage.dataset.sig = screenSig;
+  prevKey = stateKey;
+
+  /* ---------- RENDER SCREENS ---------- */
+  if (S.phase === 'lobby') {
+    const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(S.joinUrl)}`;
+    stage.innerHTML = `
+      <div class="screen lobby-grid">
+        <div class="qr-card">
+          <div class="qr-box"><img src="${qrSrc}" alt="QR Code" onerror="this.style.display='none'"></div>
+          <div class="qr-url">${S.joinUrl}</div>
+          <div style="font-size:13px;color:var(--muted)">Local: ${S.localJoinUrl}</div>
+        </div>
+        <div class="lobby-right">
+          <div>
+            <h1 class="lobby-title">${L.lobbyTitle}</h1>
+            <p class="lobby-sub">${L.lobbySub}</p>
+          </div>
+          <div class="config-row">
+            <label class="config-pill">${L.budgetLabel}
+              <select id="cfg-budget">
+                ${[500, 1000, 1500, 2000].map(v => `<option value="${v}" ${S.config.startingBudget === v ? 'selected' : ''}>${fmtEur(v, lang)}</option>`).join('')}
+              </select>
+            </label>
+            <label class="config-pill">${L.roundsLabel}
+              <select id="cfg-rounds">
+                ${[4, 6, 8, 12, 15].map(v => `<option value="${v}" ${S.config.roundCount === v ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          <div class="roster">
+            ${S.players.length
+              ? S.players.map(p => `<div class="player-chip"><span class="avatar-sym">${esc(p.avatar || '🎯')}</span>${esc(p.name)}</div>`).join('')
+              : `<span style="color:var(--muted);font-size:17px">${L.waitingPlayers}</span>`}
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('cfg-budget').onchange = e => post('/api/host/config', { startingBudget: Number(e.target.value) });
+    document.getElementById('cfg-rounds').onchange = e => post('/api/host/config', { roundCount: Number(e.target.value) });
+    return;
+  }
+
+  if (S.phase === 'present' || S.phase === 'blind') {
+    const p = S.currentProduct;
+    const copy = p[lang] || p.de;
+    const pct = S.players.length ? Math.round((S.blindCount / S.players.length) * 100) : 0;
+    stage.innerHTML = `
+      <div class="screen prod-grid">
+        <div class="prod-visual">${productArt(p)}</div>
+        <div class="prod-info">
+          ${p.brand ? `<span class="brand-badge">${esc(p.brand)}</span>` : ''}
+          <h1 class="prod-title">${esc(copy.title)}</h1>
+          <ul class="spec-list">
+            ${copy.specs.map(sp => `<li><span class="spec-dot"></span><span>${esc(sp)}</span></li>`).join('')}
+          </ul>
+          ${S.phase === 'blind' ? `
+            <div class="blind-box">
+              <div class="blind-head">
+                <span id="blind-lbl">${L.bidsReceived(S.blindCount, S.players.length)}</span>
+                <span id="blind-pct" style="font-family:var(--font-mono);color:var(--emerald)">${pct}%</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="blind-fill" style="width:${pct}%"></div></div>
+              <div class="roster" id="blind-roster">
+                ${S.players.map(pl => `<div class="player-chip ${pl.hasBidBlind ? 'is-locked' : ''}"><span class="avatar-sym">${esc(pl.avatar || '🎯')}</span>${esc(pl.name)} ${pl.hasBidBlind ? '✓' : ''}</div>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (S.phase === 'live' && S.live) {
+    const p = S.currentProduct;
+    const copy = p[lang] || p.de;
+    const leader = S.live.qualifiers.find(q => q.id === S.live.leaderId) || S.live.qualifiers[0];
+    stage.innerHTML = `
+      <div class="screen live-grid">
+        <div class="top3-col">
+          <span class="col-label">${L.top3Header}</span>
+          <div id="live-top3" style="display:grid;gap:12px">
+          ${S.live.qualifiers.map(q => `
+            <div class="q-card ${q.id === S.live.leaderId ? 'is-leader' : ''}">
+              <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px">
+                <span class="avatar-sym">${esc(q.avatar || '🎯')}</span>${esc(q.name)}
+              </div>
+              <span style="font-family:var(--font-mono);font-size:13px;color:${q.id === S.live.leaderId ? '#fcd34d' : 'var(--muted)'}">${q.id === S.live.leaderId ? L.leading : ''}</span>
+            </div>`).join('')}
+          </div>
+          <div class="prod-visual" style="margin-top:auto;aspect-ratio:4/3">${productArt(p)}</div>
+        </div>
+
+        <div class="live-center">
+          <div style="font-size:22px;font-weight:600;color:#dbe2ec">${esc(copy.title)}</div>
+          <div>
+            <div class="col-label" style="margin-bottom:10px">${L.currentHighest}</div>
+            <div class="live-price" id="live-price">${fmtEur(S.live.currentBid, lang)}</div>
+          </div>
+          <div class="live-leader" id="live-leader">
+            <span class="avatar-sym" style="font-size:28px">${esc(leader.avatar || '🎯')}</span>
+            <span>${esc(leader.name)}</span>
+          </div>
+          <div class="countdown-wrap">
+            <div class="countdown-num" id="live-sec">--</div>
+            <div class="countdown-bar"><div class="countdown-fill" id="live-fill" style="width:100%"></div></div>
+          </div>
+        </div>
+
+        <div class="feed-col">
+          <span class="col-label">Live Feed</span>
+          <div id="live-feed" style="display:grid;gap:10px">
+          ${S.live.history.map(h => `
+            <div class="feed-item">
+              <span style="display:flex;align-items:center;gap:8px"><span class="avatar-sym" style="font-size:17px">${esc(h.avatar || '🎯')}</span>${esc(h.name)}</span>
+              <span>${h.delta ? `<span class="feed-delta">+${h.delta}</span> · ` : ''}<strong>${fmtEur(h.amount, lang)}</strong></span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (S.phase === 'sold' && S.lastSold) {
+    const p = S.currentProduct;
+    const copy = p[lang] || p.de;
+    const unsold = S.lastSold.unsold;
+    stage.innerHTML = `
+      <div class="screen prod-grid">
+        <div class="prod-visual">
+          ${productArt(p)}
+          <div class="sold-stamp ${unsold ? 'sold-stamp--unsold' : ''}">${unsold ? L.unsoldBanner : L.soldBanner}</div>
+        </div>
+        <div class="prod-info">
+          ${p.brand ? `<span class="brand-badge">${esc(p.brand)}</span>` : ''}
+          <h1 class="prod-title">${esc(copy.title)}</h1>
+          ${unsold
+            ? `<div class="sold-card"><p style="margin:0;font-size:20px;color:var(--muted)">${L.unsoldDesc}</p></div>`
+            : `<div class="sold-card">
+                <div class="col-label">${L.paidBy}</div>
+                <div style="display:flex;align-items:center;gap:12px;font-size:32px;font-weight:700">
+                  <span class="avatar-sym" style="font-size:36px">${esc(S.lastSold.winnerAvatar || '🎯')}</span>
+                  ${esc(S.lastSold.winnerName)}
+                </div>
+                <div class="sold-price">${fmtEur(S.lastSold.paid, lang)}</div>
+                ${S.lastSold.instantWin ? `<div style="color:var(--emerald);font-weight:600">${L.instantWinNote}</div>` : ''}
+                <div class="secret-tag">🔒 ${L.secretValue}</div>
+              </div>`}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (S.phase === 'finale_item' && S.finaleItem) {
+    const f = S.finaleItem;
+    const copy = f.product[lang] || f.product.de;
+    const cls = f.profit > 0 ? 'f-delta--profit' : f.profit < 0 ? 'f-delta--loss' : 'f-delta--even';
+    const lbl = f.profit > 0 ? L.profitLabel : f.profit < 0 ? L.lossLabel : L.evenLabel;
+    stage.innerHTML = `
+      <div class="screen prod-grid">
+        <div class="prod-visual">${productArt(f.product)}</div>
+        <div class="prod-info">
+          <div style="display:flex;align-items:center;gap:10px;font-size:20px;color:var(--muted)">
+            <span class="avatar-sym" style="font-size:26px">${esc(f.winnerAvatar || '🎯')}</span>
+            <span>${L.paidBy}: <strong style="color:#fff">${esc(f.winnerName)}</strong></span>
+          </div>
+          <h1 class="prod-title">${esc(copy.title)}</h1>
+          <div class="finale-numbers">
+            <div class="f-box">
+              <span class="f-box__lbl">${L.paidPrice}</span>
+              <span class="f-box__val">${fmtEur(f.paid, lang)}</span>
+            </div>
+            <div class="flip-scene">
+              <div class="flip-card" id="finale-flip-card">
+                <div class="flip-face flip-face--front">
+                  <span class="f-box__lbl">${L.marketValue}</span>
+                  <span class="f-box__val" style="color:var(--muted)">??? €</span>
+                </div>
+                <div class="flip-face flip-face--back">
+                  <span class="f-box__lbl" style="color:#fcd34d">${L.marketValue}</span>
+                  <span class="f-box__val" id="reveal-val" style="color:#fcd34d">${f.revealed ? fmtEur(f.marketValue, lang) : '??? €'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${f.revealed ? `
+            <div class="f-delta ${cls}">
+              <span>${lbl}</span>
+              <span style="font-family:var(--font-mono)">${fmtDelta(f.profit, lang)}</span>
+            </div>` : ''}
+        </div>
+      </div>`;
+    if (f.revealed) {
+      const card = document.getElementById('finale-flip-card');
+      const rv = document.getElementById('reveal-val');
+      requestAnimationFrame(() => {
+        if (card) card.classList.add('is-flipped');
+        if (rv) animateCounter(rv, f.marketValue, 950);
+      });
+    }
+    return;
+  }
+
+  if (S.phase === 'leaderboard' && S.leaderboard) {
+    const win = S.leaderboard[0];
+    stage.innerHTML = `
+      <div class="screen lb-grid">
+        <div style="display:grid;gap:20px">
+          <div>
+            <div class="col-label">${L.winnerTitle}</div>
+            <h1 class="lobby-title" style="display:flex;align-items:center;gap:14px;margin-top:6px">
+              🏆 <span>${esc(win.avatar || '🎯')} ${esc(win.name)}</span>
+              <span style="font-family:var(--font-mono);color:#fcd34d">${fmtEur(win.netWorth, lang)}</span>
+            </h1>
+          </div>
+          <table class="lb-table">
+            <thead>
+              <tr><th>#</th><th>${L.colPlayer}</th><th class="num">${L.colItems}</th><th class="num">${L.colBids}</th><th class="num">${L.colCash}</th><th class="num">${L.colSales}</th><th class="num">${L.colTotal}</th></tr>
+            </thead>
+            <tbody>
+              ${S.leaderboard.map(p => `
+                <tr>
+                  <td class="lb-rank">${p.rank}</td>
+                  <td style="font-weight:600"><span style="margin-right:8px;font-size:20px">${esc(p.avatar || '🎯')}</span>${esc(p.name)}</td>
+                  <td class="num">${p.inventoryCount}</td>
+                  <td class="num">${p.totalBids}</td>
+                  <td class="num">${fmtEur(p.budget, lang)}</td>
+                  <td class="num">${fmtEur(p.revealedRevenue, lang)}</td>
+                  <td class="num" style="font-weight:700;color:#fff">${fmtEur(p.netWorth, lang)} <small style="color:${p.totalDelta >= 0 ? 'var(--emerald)' : 'var(--crimson)'}">(${fmtDelta(p.totalDelta, lang)})</small></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="display:grid;gap:12px">
+          ${S.awards?.bestDeal ? `
+            <div class="award-card" style="border-color:rgba(16,185,129,0.4)">
+              <span class="col-label" style="color:var(--emerald)">🌟 ${L.bestDeal}</span>
+              <strong style="font-size:18px">${esc(S.awards.bestDeal.winnerName)} · <span style="font-family:var(--font-mono);color:var(--emerald)">${fmtDelta(S.awards.bestDeal.profit, lang)}</span></strong>
+              <span style="color:var(--muted);font-size:13px">${esc((S.awards.bestDeal.product[lang] || S.awards.bestDeal.product.de).title)}</span>
+            </div>` : ''}
+          ${S.awards?.biggestOverpay ? `
+            <div class="award-card" style="border-color:rgba(244,63,94,0.4)">
+              <span class="col-label" style="color:var(--crimson)">💸 ${L.biggestOverpay}</span>
+              <strong style="font-size:18px">${esc(S.awards.biggestOverpay.winnerName)} · <span style="font-family:var(--font-mono);color:var(--crimson)">${fmtDelta(S.awards.biggestOverpay.profit, lang)}</span></strong>
+              <span style="color:var(--muted);font-size:13px">${esc((S.awards.biggestOverpay.product[lang] || S.awards.biggestOverpay.product.de).title)}</span>
+            </div>` : ''}
+          ${S.awards?.mostItems ? `
+            <div class="award-card" style="border-color:rgba(245,158,11,0.35)">
+              <span class="col-label" style="color:#fcd34d">🛍️ ${L.mostItems}</span>
+              <strong style="font-size:18px">${esc(S.awards.mostItems.name)} · <span style="font-family:var(--font-mono);color:#fcd34d">${S.awards.mostItems.count} ${L.itemsSuffix}</span></strong>
+              <span style="color:var(--muted);font-size:13px">${fmtEur(S.awards.mostItems.spent, lang)}</span>
+            </div>` : ''}
+          ${S.awards?.mostBids ? `
+            <div class="award-card">
+              <span class="col-label">⚡ ${L.mostBids}</span>
+              <strong style="font-size:18px">${esc(S.awards.mostBids.name)} · <span style="font-family:var(--font-mono)">${S.awards.mostBids.count} ${L.bidsSuffix}</span></strong>
+            </div>` : ''}
+          ${S.awards?.biggestSaver ? `
+            <div class="award-card">
+              <span class="col-label">🧊 ${L.biggestSaver}</span>
+              <strong style="font-size:18px">${esc(S.awards.biggestSaver.name)} · <span style="font-family:var(--font-mono)">${fmtEur(S.awards.biggestSaver.cash, lang)}</span></strong>
+            </div>` : ''}
+        </div>
+      </div>`;
+  }
+}
+
+/* Connect real-time SSE */
+setLang(lang);
+const es = new EventSource('/api/events');
+es.onmessage = (e) => {
+  const prevLen = S ? S.players.length : 0;
+  S = JSON.parse(e.data);
+  if (S.phase === 'lobby' && S.players.length > prevLen && prevLen > 0) SFX.join();
+  render(false);
+};
+</script>
+</body>
+</html>
